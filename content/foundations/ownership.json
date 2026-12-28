@@ -4,11 +4,11 @@
   "title": "Ownership and moves",
   "chapter": "Who owns what?",
   "summary": "Follow one String allocation through a move and destruction.",
-  "rust": "fn main() {\n    let a = String::from(\"Hello\");\n    let b = a;\n    drop(b);\n}",
+  "rust": "fn main() {\n    let a = String::from(\"Hello\");\n    let b = a;\n    println!(\"{b}\");\n    // println!(\"{a}\"); // invalid after the move\n    drop(b);\n}",
   "steps": [
     { "line": 2, "explanation": "a owns the allocation", "event": {"kind": "allocate", "name": "a", "value": "Hello"} },
     { "line": 3, "explanation": "b becomes the owner, without copying the heap bytes", "event": {"kind": "move", "from": "a", "to": "b"} },
-    { "line": 4, "explanation": "drop consumes b and releases the allocation", "event": {"kind": "drop", "name": "b"} }
+    { "line": 6, "explanation": "drop consumes b and releases the allocation", "event": {"kind": "drop", "name": "b"} }
   ],
   "comparisons": {
     "C#": {"code": "var a = new List<int> { 1, 2, 3 };\nvar b = a;", "explanation": "Reference assignment shares the object; Rust moves owning String and Vec values."},
