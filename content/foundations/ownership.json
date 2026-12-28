@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "ownership",
+  "title": "Ownership and moves",
+  "chapter": "Who owns what?",
+  "summary": "Follow one String allocation through a move and destruction.",
+  "rust": "fn main() {\n    let a = String::from(\"Hello\");\n    let b = a;\n    drop(b);\n}",
+  "steps": [
+    { "line": 2, "explanation": "a owns the allocation", "event": {"kind": "allocate", "name": "a", "value": "Hello"} },
+    { "line": 3, "explanation": "b becomes the owner, without copying the heap bytes", "event": {"kind": "move", "from": "a", "to": "b"} },
+    { "line": 4, "explanation": "drop consumes b and releases the allocation", "event": {"kind": "drop", "name": "b"} }
+  ],
+  "comparisons": {
+    "C#": {"code": "var a = new List<int> { 1, 2, 3 };\nvar b = a;", "explanation": "Reference assignment shares the object; Rust moves owning String and Vec values."},
+    "Go": {"code": "a := []int{1, 2, 3}\nb := a", "explanation": "Both Go slices may refer to the same underlying array; Rust Vec assignment moves ownership."},
+    "TypeScript": {"code": "const a = [1, 2, 3];\nconst b = a;", "explanation": "Both bindings refer to the array. Rust owning moves invalidate the previous binding."},
+    "Python": {"code": "a = [1, 2, 3]\nb = a", "explanation": "Python names can refer to the same object; Rust ownership transfers."},
+    "C++": {"code": "auto a = std::make_unique<std::string>(\"Hello\");\nauto b = std::move(a);", "explanation": "An owning smart pointer move offers a similar mental model."}
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "rust-lens-lesson-schema"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+rust-lens-core.workspace = true

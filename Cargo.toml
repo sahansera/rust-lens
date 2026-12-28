@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/core", "crates/lesson-schema", "apps/api"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/sahansera/rust-lens"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust-lens-core = { path = "crates/core" }
+rust-lens-lesson-schema = { path = "crates/lesson-schema" }
