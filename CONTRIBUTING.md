@@ -1,5 +1,7 @@
 # Contributing
 
+[Report a bug](https://github.com/sahansera/rust-lens/issues/new?template=bug_report.yml) with the lesson and step, how to reproduce it, and your browser or device.
+
 Start with a focused lesson, a visualisation improvement or a correctness test. Keep the language comparisons idiomatic and explain where the analogy stops.
 
 - Add or update a small runnable Rust example.

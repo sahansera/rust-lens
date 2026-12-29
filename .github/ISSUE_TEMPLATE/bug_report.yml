@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a problem with Rust Lens.
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson or page
+      description: Include the URL and lesson step, if relevant.
+      placeholder: "Ownership & moves, step 2"
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Tell us what you clicked or did, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and what did you expect?
+      description: Add a screenshot if it helps explain the issue.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: "Safari on iPhone"
