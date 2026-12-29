@@ -1,10 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A visual Rust learning journey for developers who already code."><title>Rust Lens — See how Rust thinks</title>
 <link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="brand"><div class="mark">R</div>Rust Lens</div><div class="right"><span>I already know</span><select id="language" aria-label="Your familiar language"><option>C#</option><option>Go</option><option>TypeScript</option><option>Python</option><option>C++</option></select></div></header>
-<div class="layout"><aside><div class="small">Your learning path</div><progress id="progress" class="progress" aria-label="Lessons completed"></progress><div id="nav" class="nav"></div><p class="progress-note">Progress is saved on this device.</p></aside>
-<main><noscript>Enable JavaScript to use the interactive lessons.</noscript><select class="mobile" id="mobileNav" aria-label="Choose lesson"></select><div class="hero"><div><div class="eyebrow" id="category"></div><h1 id="title"></h1><p class="lead" id="lead"></p></div><div class="counter" id="counter"></div></div>
-<div class="panel"><div class="lab"><div class="codepane"><div class="bar"><strong>main.rs</strong><span>Rust</span></div><div class="code" id="code"></div></div><div class="viz"><div class="bar"><strong id="vizTitle">Memory view</strong><span class="pill" id="phase"></span></div><div id="stage" class="stage" aria-live="polite"></div><div class="explain"><button id="variant" type="button" aria-pressed="false" hidden>Try a conflicting borrow</button><strong id="stepTitle"></strong><p id="description"></p></div></div></div><div class="controls"><ol class="steps" id="steps" aria-label="Execution timeline"></ol><span id="status" role="status"></span><div class="actions"><button id="reset" aria-label="Reset simulation">Reset</button><button id="prev">Back</button><button class="primary" id="next">Step</button></div></div></div>
+<header><a class="skip-link" href="#title">Skip to lesson</a><div class="brand"><div class="mark">R</div>Rust Lens</div><div class="right"><span>I already know</span><select id="language" aria-label="Your familiar language"><option>C#</option><option>Go</option><option>TypeScript</option><option>Python</option><option>C++</option></select>
+  <button id="theme" class="theme-toggle" type="button" aria-label="Switch to light theme">
+    <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </svg>
+    <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/>
+    </svg>
+  </button>
+</div></header>
+<div class="layout"><aside><div class="small">Rust Foundations</div><progress id="progress" class="progress" aria-label="Lessons completed"></progress><nav id="nav" class="nav" aria-label="Rust Foundations lessons"></nav><p class="progress-note">Progress is saved on this device.</p></aside>
+<main><noscript>Enable JavaScript to use the interactive lessons.</noscript><select class="mobile" id="mobileNav" aria-label="Choose lesson"></select><div class="hero"><div><div class="eyebrow" id="category"></div><h1 id="title" tabindex="-1"></h1><p class="lead" id="lead"></p></div><div class="counter" id="counter"></div></div>
+<div class="panel"><div class="lab"><div class="codepane"><div class="bar"><strong>main.rs</strong><span>Rust</span></div><div class="code" id="code" role="region" aria-label="Rust source code" tabindex="0"></div></div><div class="viz"><div class="bar"><h2 id="vizTitle">Memory view</h2><span class="pill" id="phase"></span></div><div id="stage" class="stage"></div><div class="explain"><button id="variant" type="button" aria-pressed="false" hidden>Try a conflicting borrow</button><strong id="stepTitle"></strong><p id="description"></p></div></div></div><div class="controls"><ol class="steps" id="steps" aria-label="Execution timeline"></ol><span id="status"></span><span id="stepAnnouncement" class="sr-only" role="status" aria-atomic="true"></span><div class="actions"><button id="reset" aria-label="Reset simulation">Reset</button><button id="prev">Back</button><button class="primary" id="next">Step</button></div></div></div>
 <div class="below"><section class="panel section"><h2>Compare with what you know</h2><div class="tabs" id="tabs"></div><pre class="snippet" id="comparison"></pre><p id="comparisonNote" class="note"></p></section><section class="panel section"><h2>Predict before you proceed</h2><p id="question"></p><div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div></section></div>
 <div class="lesson-actions">
   <button id="nextLesson" class="primary">Next lesson</button>
@@ -14,9 +24,33 @@
   <div class="footer-inner">
     <span>Visual simulations of Rust semantics · not a live compiler</span>
     <nav class="footer-links" aria-label="Project links">
-      <a href="https://sahansera.dev/">sahansera.dev</a>
-      <a href="https://github.com/sahansera/rust-lens">GitHub repository</a>
+      <a href="https://sahansera.dev/"><span class="footer-icon footer-icon--globe" aria-hidden="true"></span>sahansera.dev</a>
+      <a href="https://github.com/sahansera/rust-lens"><svg class="footer-icon footer-icon--github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub repository</a>
     </nav>
   </div>
 </footer>
+<!-- GitHub mark from https://github.com/primer/octicons
+
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <script type="module" src="app.js"></script></body></html>

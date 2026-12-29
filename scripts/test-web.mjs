@@ -99,8 +99,10 @@ test("the adapter rejects malformed input and enforces its trace limits", () => 
   assert.deepEqual(JSON.parse(simulateTrace("[]")), []);
 });
 
-test("rustc accepts the borrowing walkthrough and rejects the overlapping variant", async () => {
-  const lesson = lessons[3];
+test("all six lessons compile and the three invalid edits fail for the expected reason", async () => {
+  const ownership = JSON.parse(
+    await readFile(new URL("../dist/lessons/ownership.json", import.meta.url)),
+  );
   const directory = await mkdtemp(join(tmpdir(), "rust-lens-rustc-"));
   try {
     const compile = (code) =>
@@ -113,13 +115,33 @@ test("rustc accepts the borrowing walkthrough and rejects the overlapping varian
           join(directory, "example.rmeta"),
           "-",
         ],
-        { input: code.join("\n"), encoding: "utf8" },
+        { input: code, encoding: "utf8" },
       );
-    const valid = compile(lesson.code);
-    assert.equal(valid.status, 0, valid.stderr);
-    const overlap = compile(lesson.variant.code);
-    assert.equal(overlap.status, 1, overlap.stderr);
-    assert.match(overlap.stderr, /error\[E0502\]/);
+
+    for (const lesson of lessons) {
+      const result = compile(
+        lesson.source === ownership.id
+          ? ownership.rust
+          : lesson.code.join("\n"),
+      );
+      assert.equal(result.status, 0, `${lesson.title}\n${result.stderr}`);
+    }
+
+    const invalid = [
+      [ownership.rust.replace("// println!", "println!"), "E0382"],
+      [lessons[3].variant.code.join("\n"), "E0502"],
+      [
+        lessons[4].code
+          .join("\n")
+          .replace("// account.balance", "account.balance"),
+        "E0616",
+      ],
+    ];
+    for (const [code, error] of invalid) {
+      const result = compile(code);
+      assert.equal(result.status, 1, result.stderr);
+      assert.ok(result.stderr.includes(`error[${error}]`), result.stderr);
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

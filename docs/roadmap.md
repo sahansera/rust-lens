@@ -1,6 +1,12 @@
 # Rust Lens roadmap
 
-1. **Browser engine.** Build the existing Rust state machine to WebAssembly. Use its frames for ownership, borrowing and the runtime portion of the introductory lesson. Preserve the six-lesson path, language comparisons, quizzes and device-local progress. Keep the loopback Axum API available for development.
-2. **Curriculum.** Move more lessons into the versioned schema, add ownership and clone exercises, and validate runnable and intentionally invalid examples against rustc. Use comparisons to show where familiar mental models stop applying.
-3. **MVP review.** Check the guided path on desktop and mobile, keyboard and screen reader navigation, and the static bundle under its production security policy. Review dependencies and learner-facing terminology before making the repository public.
-4. **Launch.** Create a separate Netlify project, verify its deployment and headers, and attach rust.sahansera.dev. The published site consists of static assets and runs the guided event simulations in the browser. Progress stays on the device.
+## First release
+
+Rust Foundations covers the program lifecycle, syntax and expressions, ownership, borrowing, structs, and modules. The ownership, borrowing, and runtime memory diagrams use WebAssembly traces from the Rust engine. See the [release checklist](release.md) for publication.
+
+## After Foundations
+
+- Introduce a course manifest with stable course and lesson IDs before adding a second course. Keep existing lesson links and saved progress working when the catalog grows.
+- Move more lesson content into the versioned schema. Reuse the timeline, comparisons, quizzes, and memory diagrams across courses.
+- Expand coverage with focused lessons on cloning and smart pointers, enums and error handling, then traits and generics. Check runnable examples and intentional failures with rustc.
+- Extend the simulation model when a lesson needs a new behavior. Concepts outside the memory model can use authored diagrams.

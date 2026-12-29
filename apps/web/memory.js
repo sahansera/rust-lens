@@ -77,7 +77,11 @@ function animateChanges(frame, previous, stack, heap, heapZone) {
       .filter(([id]) => !Object.hasOwn(before?.allocations ?? {}, id))
       .map(([, card]) => card),
     [
-      { opacity: 0.15, boxShadow: "0 0 0 4px #ff93634d" },
+      {
+        opacity: 0.15,
+        boxShadow:
+          "0 0 0 4px color-mix(in srgb, var(--orange) 30%, transparent)",
+      },
       { opacity: 1, boxShadow: "none" },
     ],
   );
@@ -88,23 +92,28 @@ function animateChanges(frame, previous, stack, heap, heapZone) {
           String(frame.snapshot.bindings[frame.event.through].allocation),
         ),
       ],
-      [{ boxShadow: "0 0 0 4px #c4a2ff66" }, { boxShadow: "none" }],
+      [
+        {
+          boxShadow:
+            "0 0 0 4px color-mix(in srgb, var(--exclusive) 40%, transparent)",
+        },
+        { boxShadow: "none" },
+      ],
     );
   }
   if (frame.event.kind === "drop") {
     animateCards(
       [heapZone],
-      [{ borderColor: "var(--orange)" }, { borderColor: "#424d61" }],
+      [{ borderColor: "var(--orange)" }, { borderColor: "var(--zone-border)" }],
     );
   }
 }
 
-function arrow(context, x, y, endX, endY, kind, opacity) {
+function arrow(context, x, y, endX, endY, kind, color, opacity) {
   const mid = (x + endX) / 2;
   context.globalAlpha = opacity;
   context.setLineDash(kind === "shared" ? [4, 3] : []);
-  context.strokeStyle = context.fillStyle =
-    kind === "owner" ? "#ff9363" : kind === "shared" ? "#83b5ff" : "#c4a2ff";
+  context.strokeStyle = context.fillStyle = color;
   context.lineWidth = kind === "owner" ? 2.5 : 2;
   context.beginPath();
   context.moveTo(x, y);
@@ -121,7 +130,7 @@ function connectCards(zones, frame, previous, stack, heap, animate) {
   const canvas = element("canvas", "memory-links");
   canvas.setAttribute("aria-hidden", "true");
   const context = canvas.getContext("2d");
-  if (!context || !heap.size) return () => {};
+  if (!context || !heap.size) return;
   zones.append(canvas);
 
   const connections = new Map();
@@ -142,6 +151,7 @@ function connectCards(zones, frame, previous, stack, heap, animate) {
 
   const started = performance.now();
   let request;
+  let colors;
   function draw(now) {
     const bounds = zones.getBoundingClientRect();
     const scale = window.devicePixelRatio;
@@ -172,6 +182,7 @@ function connectCards(zones, frame, previous, stack, heap, animate) {
           target.left - 2 - bounds.left,
           endY - bounds.top,
           kind,
+          colors[kind],
           entering && !movingFrom ? eased : 1,
         );
       });
@@ -181,20 +192,33 @@ function connectCards(zones, frame, previous, stack, heap, animate) {
   }
 
   function refresh() {
+    const styles = getComputedStyle(zones);
+    colors = {
+      owner: styles.getPropertyValue("--orange").trim(),
+      shared: styles.getPropertyValue("--blue").trim(),
+      exclusive: styles.getPropertyValue("--exclusive").trim(),
+    };
     cancelAnimationFrame(request);
     request = requestAnimationFrame(draw);
   }
   const observer = new ResizeObserver(refresh);
   observer.observe(zones);
   refresh();
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(request);
+  return {
+    refresh,
+    disconnect() {
+      observer.disconnect();
+      cancelAnimationFrame(request);
+    },
   };
 }
 
+export function refreshMemory(stage) {
+  memoryViews.get(stage)?.lines?.refresh();
+}
+
 export function clearMemory(stage) {
-  memoryViews.get(stage)?.disconnect();
+  memoryViews.get(stage)?.lines?.disconnect();
   memoryViews.delete(stage);
 }
 
@@ -244,7 +268,7 @@ export function renderMemory(stage, trace, frameIndex) {
     );
   }
 
-  const disconnect = connectCards(zones, frame, previous, stack, heap, animate);
-  memoryViews.set(stage, { trace, frame, disconnect });
+  const lines = connectCards(zones, frame, previous, stack, heap, animate);
+  memoryViews.set(stage, { trace, frame, lines });
   if (animate) animateChanges(frame, previous, stack, heap, heapZone);
 }

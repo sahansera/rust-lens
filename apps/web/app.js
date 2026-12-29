@@ -1,6 +1,6 @@
 import { cachedTrace, loadTrace } from "./engine.js";
 import { lessons } from "./lessons.js";
-import { clearMemory, renderMemory } from "./memory.js";
+import { clearMemory, refreshMemory, renderMemory } from "./memory.js";
 
 const $ = (id) => document.getElementById(id);
 const languages = Object.keys(lessons[0].compare);
@@ -49,12 +49,13 @@ function save() {
   } catch {}
 }
 
-function go(index) {
+function go(index, focusLesson = false) {
   lesson = index;
   step = 0;
   variant = false;
   if (lessonFromHash() !== index) history.pushState(null, "", `#${index + 1}`);
   render();
+  if (focusLesson) $("title").focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 }
 
@@ -193,6 +194,18 @@ function renderStep() {
   $("description").textContent = active.desc;
   renderTimeline(steps);
   $("status").textContent = `${step + 1} / ${steps.length}`;
+  const announcement = $("stepAnnouncement");
+  let detail = active.desc;
+  if (active.trace && !trace) {
+    detail = failures.has(view)
+      ? "The Rust simulation could not load."
+      : "Loading Rust simulation.";
+  } else if (active.trace && trace.frames[active.frameIndex].rejected) {
+    detail +=
+      " The simulator rejected this event and kept the previous memory state.";
+  }
+  const message = `${current.title}. Step ${step + 1} of ${steps.length}. ${active.title}. ${detail}`;
+  if (announcement.textContent !== message) announcement.textContent = message;
   $("prev").disabled = step === 0;
   const final = step === steps.length - 1;
   $("next").disabled = final && (variant || (active.trace && !trace));
@@ -298,6 +311,36 @@ function render() {
   renderQuiz();
 }
 
+const themeButton = $("theme");
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+let themePreference;
+try {
+  const stored = localStorage.getItem("rustlens-theme");
+  if (stored === "dark" || stored === "light") themePreference = stored;
+} catch {}
+
+function applyTheme() {
+  const theme = themePreference ?? (systemTheme.matches ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  const label = `Switch to ${theme === "dark" ? "light" : "dark"} theme`;
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
+  refreshMemory($("stage"));
+}
+
+themeButton.onclick = () => {
+  themePreference =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem("rustlens-theme", themePreference);
+  } catch {}
+  applyTheme();
+};
+systemTheme.addEventListener("change", () => {
+  if (!themePreference) applyTheme();
+});
+applyTheme();
+
 $("language").onchange = (event) => chooseLanguage(event.target.value);
 $("mobileNav").onchange = (event) => go(Number(event.target.value));
 $("prev").onclick = () => {
@@ -324,7 +367,11 @@ $("variant").onclick = () => {
   step = variant ? 2 : 0;
   renderStep();
 };
-$("nextLesson").onclick = () => go((lesson + 1) % lessons.length);
+$("nextLesson").onclick = () => go((lesson + 1) % lessons.length, true);
+document.querySelector(".skip-link").onclick = (event) => {
+  event.preventDefault();
+  $("title").focus();
+};
 window.addEventListener("hashchange", () => {
   const index = lessonFromHash();
   if (index !== lesson) go(index);
