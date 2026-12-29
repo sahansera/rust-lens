@@ -5,12 +5,44 @@ const T = (line, title, desc, event, phase = "Runtime") => ({
 });
 
 export const lessons=[
-{title:'How Rust thinks',category:'The mental model',lead:'Follow a Rust program from source code to execution. See where the compiler checks ownership and where memory is actually released.',left:'Build pipeline',right:'Execution',code:['fn main() {','    let name = String::from("Rust");','    println!("{name}");','}'],steps:[
-S(0,'Start with source','Rust source code describes your program. Cargo coordinates compilation and dependencies.',[L('main.rs','Source code','owner'),L('cargo build','Build command')],[],'Source is read','Compile time'),
-S(1,'Validate the program','The compiler checks types, moves, references and lifetimes. It arranges destruction along valid control-flow paths.',[L('rustc','Type checking','success'),L('Borrow checker','Ownership validated','success')],[L('Native executable','Machine instructions')],'Generate and link','Compile time'),
-T(1, "Allocate at runtime", "The executable allocates the string data when this instruction runs.", { kind: "allocate", name: "name", value: "Rust" }),
-T(2, "Use the value", "Printing borrows the existing string for formatting. The allocation still belongs to name."),
-T(3, "Drop at scope end", "The generated cleanup code releases the String allocation.", { kind: "drop", name: "name" })],
+{
+  title: "How Rust thinks",
+  category: "The mental model",
+  lead: "Follow a Rust program from source code to a running executable. Then watch it create, use and release a String.",
+  left: "Build time",
+  right: "Runtime",
+  code: ['fn main() {', '    let name = String::from("Rust");', '    println!("{name}");', '}'],
+  steps: [
+    S(
+      null,
+      "From source to a running program",
+      "The build pipeline is what happens between writing Rust source and getting an executable. The build checks and compiles your code. Running the executable is a separate stage.",
+      [L("Build the program", "Source code becomes an executable")],
+      [L("Run the program", "The executable runs your instructions")],
+      "Source code → executable → running program",
+      "Overview",
+    ),
+    S(
+      null,
+      "Compile the program",
+      "When you run cargo build, Cargo coordinates the build. The Rust compiler, rustc, checks types and ownership and produces an executable. The program is ready to launch.",
+      [L("cargo build", "Start the build"), L("rustc", "Check and compile the code", "success")],
+      [L("Executable", "Ready to launch")],
+      "Build output → executable",
+      "Compile time",
+    ),
+    S(
+      0,
+      "Start execution",
+      "Run the executable to start the program. cargo run is a shortcut that builds any changes first and then launches it. The statements in main now begin to run.",
+      [L("Executable", "Built from your Rust source")],
+      [L("main()", "Execution reaches your code", "success")],
+      "The program enters main",
+    ),
+    T(1, "Allocate a String", "When this line runs, String::from allocates space for the text. The binding name owns the String.", { kind: "allocate", name: "name", value: "Rust" }),
+    T(2, "Print the value", "Printing borrows the existing string for formatting. The allocation still belongs to name."),
+    T(3, "Drop at scope end", "When main reaches the end of its scope, the program drops the String and releases its allocation.", { kind: "drop", name: "name" }),
+  ],
 compare:{'C#':['var name = new StringBuilder("Rust");\nConsole.WriteLine(name);','The GC can reclaim unreachable objects later; Rust drops ordinary owned resources deterministically.'],Go:['name := "Rust"\nfmt.Println(name)','Go builds native binaries too, but uses a runtime GC. Rust checks borrowing at compile time.'],TypeScript:['const name = "Rust";\nconsole.log(name);','TypeScript types are erased; JavaScript manages memory at runtime.'],Python:['name = "Rust"\nprint(name)','CPython uses reference counting and a cyclic collector. Rust uses ownership and explicit shared ownership when needed.'],'C++':['std::string name = "Rust";\nstd::cout << name;','C++ RAII also destroys local values at scope exit. Rust adds compile-time borrow checking.']},q:'When is the string allocation actually released?',opts:['During compilation','When its destructor runs at runtime','Only after a garbage collection cycle'],answer:1,feedback:'The compiler arranges destruction, but the allocator and destructor execute at runtime.'},
 {title:'Syntax, not mystery',category:'Language foundations',lead:'Translate the syntax you already recognize, and see how bindings, mutability and expression results fit together.',left:'Bindings',right:'Expression results',code:['fn double(x: i32) -> i32 {','    x * 2','}','fn main() {','    let mut count = 10;','    count = double(count);','    let label = count.to_string();','}'],steps:[
 S(0,'Read the function signature','fn declares a function. x: i32 describes the parameter type, and -> i32 is the return type.',[L('x: i32','32-bit integer')],[L('-> i32','Return type')],'Signature','Compile time'),
@@ -19,7 +51,7 @@ S(1,'Evaluate an expression','The integer is copied into double. Its final expre
 S(5,'Assign a result','A mutable binding can be reassigned to a value of its existing type.',[L('count','20','owner')],[],'Update count'),
 S(6,'Convert to text','to_string() produces an owned String. A new binding can have a different type.',[L('count: i32','20'),L('label: String','Owns text','owner')],[L('"20"','String bytes','owner')],'New String')],
 compare:{'C#':['int Double(int x) {\n    return x * 2;\n}\nvar count = 10;','Rust can return the final expression without a semicolon; bindings are immutable unless marked mut.'],Go:['func double(x int32) int32 {\n    return x * 2\n}\ncount := int32(10)','Rust places the type after a colon and uses -> for the return type.'],TypeScript:['function double(x: number): number {\n  return x * 2;\n}\nlet count = 10;','Type annotations feel familiar; Rust has fixed-width integer types.'],Python:['def double(x: int) -> int:\n    return x * 2\ncount = 10','Rust signatures resemble annotated Python, but types are statically enforced.'],'C++':['int double_value(int x) {\n    return x * 2;\n}\nint count = 10;','Rust uses fn and explicit binding mutability.']},q:'What happens if you add a semicolon after x * 2?',opts:['The function still returns the integer','The block evaluates to () and the declared return type fails','The result becomes mutable'],answer:1,feedback:'Without an explicit return, the final expression must produce the declared return type.'},
-{title:'Ownership & moves',category:'Memory model',lead:'Watch a heap allocation travel between owners without duplicating its contents. This is the heart of Rust.',source: "ownership",steps:[
+{title:'Ownership & moves',category:'Memory model',lead:'Watch ownership move from one binding to another while the same heap allocation stays in place.',source: "ownership",steps:[
 T(1, "Allocate once", "The String owns the allocation for its bytes.", 0),
 T(2, "Move the String", "The assignment transfers ownership of the existing allocation. a can no longer be used.", 1),
 T(3, "Use the new owner", "Printing borrows b for formatting. b still owns the allocation."),

@@ -1,6 +1,6 @@
 import { cachedTrace, loadTrace } from "./engine.js";
 import { lessons } from "./lessons.js";
-import { renderMemory } from "./memory.js";
+import { clearMemory, renderMemory } from "./memory.js";
 
 const $ = (id) => document.getElementById(id);
 const languages = Object.keys(lessons[0].compare);
@@ -177,11 +177,13 @@ function renderStep() {
   const code = trace?.code ?? view.code;
   renderCode(code ?? [], active.line);
 
-  if (active.trace) {
-    if (trace) renderMemory($("stage"), trace.frames[active.frameIndex]);
-    else renderUnavailable(current, view);
+  const stage = $("stage");
+  if (active.trace && trace) {
+    renderMemory(stage, trace, active.frameIndex);
   } else {
-    renderDiagram(current, active);
+    clearMemory(stage);
+    if (active.trace) renderUnavailable(current, view);
+    else renderDiagram(current, active);
   }
 
   $("variant").hidden = !current.variant;

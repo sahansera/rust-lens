@@ -65,14 +65,26 @@ test("the alternative borrowing timeline rejects an overlap and keeps the last v
   assert.deepEqual(frames[2].snapshot, frames[1].snapshot);
 });
 
-test("the runtime intro reuses the frame during print and releases memory at scope exit", async () => {
+test("the intro builds before running and keeps memory events at runtime", async () => {
   const lesson = lessons[0];
   const { steps, frames } = await loadTrace(lesson, lesson);
   assert.deepEqual(
     steps.map((step) => step.frameIndex),
-    [-1, -1, 0, 0, 1],
+    [-1, -1, -1, 0, 0, 1],
+  );
+  assert.deepEqual(
+    steps.map(({ phase, line }) => [phase, line]),
+    [
+      ["Overview", null],
+      ["Compile time", null],
+      ["Runtime", 0],
+      ["Runtime", 1],
+      ["Runtime", 2],
+      ["Runtime", 3],
+    ],
   );
   assert.deepEqual(frames[0].snapshot.allocations, { 0: "Rust" });
+  assert.equal(steps[3].frameIndex, steps[4].frameIndex);
   assert.deepEqual(frames[1].snapshot.allocations, {});
 });
 
