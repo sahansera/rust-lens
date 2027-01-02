@@ -6,7 +6,7 @@ Rust Foundations covers the program lifecycle, syntax and expressions, ownership
 
 ## Foundations expansion
 
-Cloning a String, exhaustive matches, and recoverable errors extend the first course. Each new lesson includes runnable code and links to the official Rust documentation.
+Cloning a String, exhaustive matches, recoverable errors, optional values, and iterator ownership extend the first course. Each new lesson includes runnable code and links to the official Rust documentation.
 
 ## After Foundations
 
