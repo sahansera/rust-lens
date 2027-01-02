@@ -150,6 +150,16 @@ test("lesson examples compile and intentionally incomplete examples are rejected
       ["Cloning owned data", "draft | draft v2\n", /^$/],
       ["Enums & exhaustive match", "Retry in 3s\nStop\n", /^$/],
       ["Errors with Result & ?", "Delay: 3000 ms\n", /^Invalid delay: /],
+      [
+        "Option & if let",
+        "Job: test\nNo job at index 3\nFirst job: build\n",
+        /^$/,
+      ],
+      [
+        "Iterator ownership",
+        "read build\nread test\nowned build!\nowned test!\n",
+        /^$/,
+      ],
     ];
     for (const [title, stdout, stderr] of verifiedOutput) {
       const lesson = lessons.find((item) => item.title === title);
@@ -164,7 +174,17 @@ test("lesson examples compile and intentionally incomplete examples are rejected
     const enums = lessons.find(
       ({ title }) => title === "Enums & exhaustive match",
     );
+    const iterator = lessons.find(({ title }) => title === "Iterator ownership");
     const invalid = [
+      [
+        iterator.code
+          .join("\n")
+          .replace(
+            "let owned = jobs.into_iter();",
+            "let owned = jobs.into_iter(); println!(\"{}\", jobs.len());",
+          ),
+        "E0382",
+      ],
       [
         enums.code
           .filter((line) => !line.includes("Decision::Stop =>"))
