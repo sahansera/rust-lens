@@ -88,6 +88,25 @@ test("the intro builds before running and keeps memory events at runtime", async
   assert.deepEqual(frames[1].snapshot.allocations, {});
 });
 
+test("cloning and writing a String preserves the original allocation", async () => {
+  const lesson = lessons.find(({ title }) => title === "Cloning owned data");
+  const { steps, frames } = await loadTrace(lesson, lesson);
+  assert.deepEqual(
+    steps.map(({ frameIndex }) => frameIndex),
+    [0, 1, 2, 2],
+  );
+  assert.ok(frames.every(({ rejected }) => rejected === null));
+  assert.deepEqual(frames[1].snapshot.allocations, { 0: "draft", 1: "draft" });
+  assert.deepEqual(frames[2].snapshot.allocations, {
+    0: "draft",
+    1: "draft v2",
+  });
+  assert.deepEqual(frames[2].snapshot.bindings, {
+    draft: { kind: "owner", allocation: 0 },
+    revised: { kind: "owner", allocation: 1 },
+  });
+});
+
 test("the adapter rejects malformed input and enforces its trace limits", () => {
   assert.throws(() => simulateTrace('{"kind":"allocate"}'), /Invalid events/);
   assert.throws(() => simulateTrace(" ".repeat(65537)), /64 KiB/);
@@ -99,20 +118,20 @@ test("the adapter rejects malformed input and enforces its trace limits", () => 
   assert.deepEqual(JSON.parse(simulateTrace("[]")), []);
 });
 
-test("all six lessons compile and the three invalid edits fail for the expected reason", async () => {
+test("lesson examples compile and intentionally incomplete examples are rejected", async () => {
   const ownership = JSON.parse(
     await readFile(new URL("../dist/lessons/ownership.json", import.meta.url)),
   );
   const directory = await mkdtemp(join(tmpdir(), "rust-lens-rustc-"));
   try {
-    const compile = (code) =>
+    const compile = (code, emit = "metadata") =>
       spawnSync(
         "rustc",
         [
           "--edition=2021",
-          "--emit=metadata",
+          `--emit=${emit}`,
           "-o",
-          join(directory, "example.rmeta"),
+          join(directory, emit === "link" ? "example" : "example.rmeta"),
           "-",
         ],
         { input: code, encoding: "utf8" },
@@ -127,7 +146,31 @@ test("all six lessons compile and the three invalid edits fail for the expected 
       assert.equal(result.status, 0, `${lesson.title}\n${result.stderr}`);
     }
 
+    const verifiedOutput = [
+      ["Cloning owned data", "draft | draft v2\n", /^$/],
+      ["Enums & exhaustive match", "Retry in 3s\nStop\n", /^$/],
+      ["Errors with Result & ?", "Delay: 3000 ms\n", /^Invalid delay: /],
+    ];
+    for (const [title, stdout, stderr] of verifiedOutput) {
+      const lesson = lessons.find((item) => item.title === title);
+      const result = compile(lesson.code.join("\n"), "link");
+      assert.equal(result.status, 0, result.stderr);
+      const run = spawnSync(join(directory, "example"), { encoding: "utf8" });
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stdout, stdout);
+      assert.match(run.stderr, stderr);
+    }
+
+    const enums = lessons.find(
+      ({ title }) => title === "Enums & exhaustive match",
+    );
     const invalid = [
+      [
+        enums.code
+          .filter((line) => !line.includes("Decision::Stop =>"))
+          .join("\n"),
+        "E0004",
+      ],
       [ownership.rust.replace("// println!", "println!"), "E0382"],
       [lessons[3].variant.code.join("\n"), "E0502"],
       [
