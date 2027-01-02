@@ -619,8 +619,25 @@ p {
 }
 .lesson-actions {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
   margin-top: 26px;
+}
+#nextLesson {
+  margin-inline-start: auto;
+}
+.lesson-references {
+  color: var(--muted);
+  font-size: 14px;
+}
+.lesson-references ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
 }
 .site-footer {
   border-top: 1px solid var(--line);
@@ -692,6 +709,30 @@ select {
   padding: 8px 10px;
   border-radius: 8px;
   font-size: 14px;
+}
+.step-position {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-keys {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.step-keys kbd {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 12px/1.4 var(--mono);
+}
+@media (any-pointer: fine) {
+  .step-keys {
+    display: inline-flex;
+  }
 }
 #status {
   font-size: 13px;

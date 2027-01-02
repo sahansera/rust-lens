@@ -3,7 +3,7 @@
 ## Review locally
 
 1. Build the static site and run the verification commands in the [README](../README.md).
-2. Complete the six lessons on desktop and mobile. Check the timeline, answers, saved progress, theme switch, and footer links. Confirm the ownership move and conflicting borrow match the examples.
+2. Complete the lessons on desktop and mobile. Check the timeline, answers, saved progress, theme switch, and footer links. Confirm the ownership move and conflicting borrow match the examples.
 3. Walk the first lesson with the keyboard and a screen reader. Check that the skip link reaches the lesson heading and that step changes announce the title and explanation.
 
 ## Publish the reviewed version

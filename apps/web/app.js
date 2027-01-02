@@ -4,14 +4,6 @@ import { clearMemory, refreshMemory, renderMemory } from "./memory.js";
 
 const $ = (id) => document.getElementById(id);
 const languages = Object.keys(lessons[0].compare);
-const titles = [
-  "Program lifecycle",
-  "Expression view",
-  "Memory view",
-  "Borrow checker view",
-  "Visibility view",
-  "Module view",
-];
 const pending = new WeakSet();
 const failures = new WeakSet();
 let lesson = lessonFromHash();
@@ -64,7 +56,7 @@ const escapeText = (text) =>
 function colored(line) {
   return line
     .split(
-      /("(?:[^"\\]|\\.)*"|\/\/.*$|\b(?:fn|let|mut|pub|struct|impl|mod|use|Self|self|i32|i64)\b)/g,
+      /("(?:[^"\\]|\\.)*"|\/\/.*$|\b(?:fn|let|mut|pub|struct|impl|mod|use|enum|match|Self|self|i32|i64|u32|u64)\b)/g,
     )
     .map((token, index) => {
       const text = escapeText(token);
@@ -209,6 +201,8 @@ function renderStep() {
   $("prev").disabled = step === 0;
   const final = step === steps.length - 1;
   $("next").disabled = final && (variant || (active.trace && !trace));
+  if (final) $("next").removeAttribute("aria-keyshortcuts");
+  else $("next").setAttribute("aria-keyshortcuts", "ArrowRight");
   $("next").textContent = final
     ? variant
       ? "Trace ended"
@@ -296,19 +290,34 @@ function renderQuiz() {
   );
 }
 
+function renderReferences(references = []) {
+  $("lessonReferences").hidden = references.length === 0;
+  $("lessonReferenceLinks").replaceChildren(
+    ...references.map(([label, url]) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = label;
+      item.append(link);
+      return item;
+    }),
+  );
+}
+
 function render() {
   const current = lessons[lesson];
   $("category").textContent = current.category;
   $("title").textContent = current.title;
   $("lead").textContent = current.lead;
   $("counter").textContent = `LESSON ${lesson + 1} / ${lessons.length}`;
-  $("vizTitle").textContent = titles[lesson];
+  $("vizTitle").textContent = current.visualTitle;
   $("nextLesson").textContent =
     lesson === lessons.length - 1 ? "Review from start" : "Next lesson";
   renderNav();
   renderStep();
   renderComparison();
   renderQuiz();
+  renderReferences(current.references);
 }
 
 const themeButton = $("theme");
@@ -372,6 +381,34 @@ document.querySelector(".skip-link").onclick = (event) => {
   event.preventDefault();
   $("title").focus();
 };
+window.addEventListener("keydown", (event) => {
+  const { key, target } = event;
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing
+  )
+    return;
+  if (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      target.closest("input, select, textarea, #code"))
+  )
+    return;
+
+  const view = activeView();
+  const steps = cachedTrace(view)?.steps ?? view.steps;
+  const nextStep = step + (key === "ArrowLeft" ? -1 : 1);
+  if (nextStep < 0 || nextStep >= steps.length) return;
+
+  event.preventDefault();
+  step = nextStep;
+  renderStep();
+});
 window.addEventListener("hashchange", () => {
   const index = lessonFromHash();
   if (index !== lesson) go(index);
